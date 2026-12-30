@@ -1,5 +1,8 @@
 const $ = (id) => document.getElementById(id);
 const HOUR = 3600e3;
+let selected = null;      // المرشح المختار حالياً في الشاشة
+let state = null;         // آخر بيانات جات من Supabase
+let onThanks = false;     // عشان التحديث الدوري ما يطلّع الزول من شاشة الشكر
 
 function deviceId() {
   let id = localStorage.getItem('voter_id');
@@ -11,13 +14,117 @@ function deviceId() {
   return id;
 }
 
-function card(text, extra, mine) {
-  const el = document.createElement('div');
-  el.className = 'card' + (mine ? ' mine' : '');
-  const span = document.createElement('span');
-  span.textContent = text;
-  el.append(span, extra);
+function candidateCard(x, i, opts) {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'card' + (opts.selected ? ' selected' : '') + (opts.mine ? ' mine' : '');
+  el.style.setProperty('--i', i);
+  el.setAttribute('role', 'radio');
+  el.setAttribute('aria-checked', opts.selected ? 'true' : 'false');
+  el.disabled = !!opts.disabled;
+
+  const avatar = document.createElement('span');
+  avatar.className = 'avatar';
+  avatar.textContent = x.name.trim().charAt(0) || '؟';
+
+  const who = document.createElement('span');
+  who.className = 'who';
+  const name = document.createElement('span');
+  name.className = 'name';
+  name.textContent = x.name;
+  const hint = document.createElement('span');
+  hint.className = 'hint';
+  hint.textContent = opts.hint;
+  who.append(name, hint);
+
+  const pick = document.createElement('span');
+  pick.className = 'pick';
+  pick.textContent = '✓';
+
+  el.append(avatar, who, pick);
+  if (opts.onPick) el.onclick = opts.onPick;
   return el;
+}
+
+function showThanks(candidateName, minutesLeft) {
+  onThanks = true;
+  $('vote-screen').hidden = true;
+  $('thanks-screen').hidden = false;
+  $('status').textContent = '';
+  $('thanks-detail').textContent = minutesLeft > 0
+    ? `اخترت ${candidateName}. بتقدر تغيّر صوتك خلال ${minutesLeft} دقيقة.`
+    : `اخترت ${candidateName}. صوتك اتثبّت.`;
+  $('change').hidden = minutesLeft <= 0;
+  // إعادة تشغيل الأنيميشن كل مرة تظهر الشاشة
+  const screen = $('thanks-screen');
+  screen.style.animation = 'none';
+  void screen.offsetWidth;
+  screen.style.animation = '';
+}
+
+function render() {
+  const { settings, candidates, mine } = state;
+  $('title').textContent = settings.title;
+  const deadline = settings.deadline ? new Date(settings.deadline) : null;
+  const list = $('list');
+  $('error').hidden = true;
+
+  if (state.results) {
+    onThanks = false;
+    $('thanks-screen').hidden = true;
+    $('vote-screen').hidden = false;
+    $('confirm').hidden = true;
+    $('status').textContent = 'انتهى التصويت. دي النتيجة:';
+    const top = Math.max(1, ...state.results.map(x => Number(x.total)));
+    list.replaceChildren(...state.results.map((x, i) => {
+      const el = candidateCard(x, i, {
+        mine: mine && mine.candidate_id === x.candidate_id,
+        selected: mine && mine.candidate_id === x.candidate_id,
+        disabled: true,
+        hint: mine && mine.candidate_id === x.candidate_id ? 'اختيارك' : 'مرشح',
+      });
+      const total = document.createElement('strong');
+      total.className = 'total';
+      total.textContent = x.total;
+      el.querySelector('.pick').replaceWith(total);
+      const bar = document.createElement('span');
+      bar.className = 'bar';
+      const fill = document.createElement('i');
+      fill.style.width = `${(Number(x.total) / top) * 100}%`;
+      bar.append(fill);
+      el.querySelector('.who').append(bar);
+      return el;
+    }));
+    return;
+  }
+
+  const lockAt = mine ? new Date(mine.first_voted_at).getTime() + HOUR : null;
+  const locked = mine && Date.now() >= lockAt;
+  const minutesLeft = mine && !locked ? Math.ceil((lockAt - Date.now()) / 60000) : 0;
+
+  if (!deadline) $('status').textContent = 'التصويت لسه ما بدأ.';
+  else if (!mine) $('status').textContent = 'اختار مرشح واحد، وبعدها أكّد تصويتك.';
+  else if (locked) $('status').textContent = 'صوتك اتثبّت. النتيجة بتظهر بعد انتهاء التصويت.';
+  else $('status').textContent = `صوتك اتسجل. باقي ليك ${minutesLeft} دقيقة لو داير تغيّره.`;
+
+  if (selected === null && mine) selected = mine.candidate_id;
+
+  list.replaceChildren(...candidates.map((x, i) => candidateCard(x, i, {
+    selected: selected === x.id,
+    mine: mine && mine.candidate_id === x.id,
+    disabled: !deadline || locked,
+    hint: selected === x.id ? 'تم الاختيار ✓'
+      : mine && mine.candidate_id === x.id ? 'اختيارك الحالي'
+      : 'اضغط للاختيار',
+    onPick: () => { selected = x.id; render(); },
+  })));
+
+  const confirm = $('confirm');
+  confirm.hidden = false;
+  confirm.disabled = !deadline || locked || selected === null
+    || (mine && selected === mine.candidate_id);
+  confirm.textContent = mine && selected !== mine.candidate_id
+    ? 'تأكيد تغيير الصوت' : 'تأكيد التصويت';
 }
 
 async function load() {
@@ -29,46 +136,47 @@ async function load() {
   ]);
   if (s.error || c.error || m.error) { $('status').textContent = 'حصل خطأ، حدّث الصفحة.'; return; }
 
-  $('title').textContent = s.data.title;
+  state = { settings: s.data, candidates: c.data, mine: m.data[0] || null, results: null };
   const deadline = s.data.deadline ? new Date(s.data.deadline) : null;
-  const mine = m.data[0];
-  const list = $('list');
-
   if (deadline && Date.now() >= deadline) {
     const r = await SB.rpc('get_results');
     if (r.error) { $('status').textContent = 'حصل خطأ، حدّث الصفحة.'; return; }
-    $('status').textContent = 'انتهى التصويت. دي النتيجة:';
-    list.replaceChildren(...r.data.map(x => {
-      const n = document.createElement('strong');
-      n.textContent = x.total;
-      return card(x.name, n, mine && mine.candidate_id === x.candidate_id);
-    }));
+    state.results = r.data;
+  }
+  if (!onThanks || state.results) render();
+}
+
+$('confirm').onclick = async () => {
+  if (selected === null || !state) return;
+  const confirm = $('confirm');
+  confirm.disabled = true;
+  confirm.textContent = 'جاري الحفظ...';
+  const { data, error } = await SB.rpc('cast_vote', {
+    p_device: deviceId(), p_candidate: selected,
+  });
+  if (error) {
+    const message = error.message.includes('vote_locked') ? 'فات وقت التغيير.'
+      : error.message.includes('voting_closed') ? 'التصويت مقفول.'
+      : 'ما اتسجل، جرّب تاني.';
+    await load();
+    const box = $('error');
+    box.textContent = message;
+    box.hidden = false;
     return;
   }
+  const chosen = state.candidates.find(x => x.id === selected);
+  const firstAt = data ? new Date(data).getTime() : Date.now();
+  const minutesLeft = Math.max(0, Math.ceil((firstAt + HOUR - Date.now()) / 60000));
+  await load();               // تحديث البيانات في الخلفية
+  showThanks(chosen ? chosen.name : '', minutesLeft);
+};
 
-  const lockAt = mine ? new Date(mine.first_voted_at).getTime() + HOUR : null;
-  const locked = mine && Date.now() >= lockAt;
-
-  if (!deadline) $('status').textContent = 'التصويت لسه ما بدأ.';
-  else if (!mine) $('status').textContent = 'اختار مرشح واحد. بتقدر تغير خلال ساعة من تصويتك.';
-  else if (locked) $('status').textContent = 'صوتك اتثبت. النتيجة بتظهر بعد انتهاء التصويت.';
-  else $('status').textContent = `صوتك اتسجل. باقي ليك ${Math.ceil((lockAt - Date.now()) / 60000)} دقيقة لو داير تغيره.`;
-
-  list.replaceChildren(...c.data.map(x => {
-    const chosen = mine && mine.candidate_id === x.id;
-    const b = document.createElement('button');
-    b.textContent = chosen ? 'اختيارك ✓' : 'صوّت';
-    b.disabled = !deadline || chosen || locked;
-    b.onclick = async () => {
-      b.disabled = true;
-      const { error } = await SB.rpc('cast_vote', { p_device: device, p_candidate: x.id });
-      if (error) alert(error.message.includes('vote_locked') ? 'فات وقت التغيير.'
-        : error.message.includes('voting_closed') ? 'التصويت مقفول.' : 'ما اتسجل، جرب تاني.');
-      load();
-    };
-    return card(x.name, b, chosen);
-  }));
-}
+$('change').onclick = () => {
+  onThanks = false;
+  $('thanks-screen').hidden = true;
+  $('vote-screen').hidden = false;
+  render();
+};
 
 load();
 setInterval(load, 30000);
