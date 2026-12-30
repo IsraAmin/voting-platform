@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap");
 :root{
   --yellow:#ffd400;
   --yellow-2:#ffb300;
@@ -10,7 +10,7 @@
 html{min-height:100%}
 body{
   margin:0;min-height:100dvh;color:var(--ink);overflow-x:hidden;
-  font:16px/1.7 "Alexandria",system-ui,"Segoe UI",Tahoma,sans-serif;
+  font:16px/1.7 "Noto Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
   background:
     radial-gradient(120% 70% at 50% 0%,#fff3a6 0%,transparent 55%),
     linear-gradient(180deg,#ffe45c 0%,var(--yellow) 45%,var(--yellow-2) 100%);
