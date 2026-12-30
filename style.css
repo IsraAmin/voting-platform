@@ -183,3 +183,5 @@ button:disabled{opacity:.45;cursor:default}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+
+.danger{background:linear-gradient(180deg,#8f1d1d,#5f0f0f);color:#ffe9e9;width:100%;margin-top:14px}

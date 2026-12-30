@@ -104,4 +104,13 @@ $('edit').onsubmit = async (e) => {
 
 $('edit-cancel').onclick = () => { editingId = null; $('edit').hidden = true; };
 
+$('reset').onclick = async () => {
+  if (!confirm('سيتم حذف جميع الأصوات الحالية نهائياً لبدء تصويت جديد. هل أنت متأكد؟')) return;
+  const { data, error } = await SB.from('votes').delete()
+    .neq('device_id', '00000000-0000-0000-0000-000000000000').select();
+  if (error) return alert('لم يتم الحذف.');
+  alert(`تم حذف ${data.length} صوت. الآن حدّث العنوان والمواعيد والمرشحين ثم احفظ.`);
+  list();
+};
+
 show();

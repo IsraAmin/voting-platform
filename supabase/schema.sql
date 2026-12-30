@@ -39,6 +39,7 @@ create policy "admin update candidates" on public.candidates for update to authe
 create policy "admin delete candidates" on public.candidates for delete to authenticated using (public.is_admin());
 create policy "read settings" on public.settings for select using (true);
 create policy "admin update settings" on public.settings for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "admin delete votes" on public.votes for delete to authenticated using (public.is_admin());
 
 create function public.cast_vote(p_device uuid, p_candidate bigint) returns timestamptz
 language plpgsql security definer set search_path = '' as $$
