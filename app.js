@@ -213,23 +213,18 @@ function buildFlipClock() {
   $('flip-row').replaceChildren(...FLIP_UNITS.map(([key, label]) => {
     const unit = document.createElement('div');
     unit.className = 'flip-unit';
-    const digits = document.createElement('div');
-    digits.className = 'flip-digits';
-    flipDigits[key] = [0, 1].map(() => {
-      const d = document.createElement('div');
-      d.className = 'flip-digit';
-      d.dataset.value = '';
-      d.innerHTML = '<div class="fd-half fd-top"><span>0</span></div>'
-        + '<div class="fd-half fd-bottom"><span>0</span></div>'
-        + '<div class="fd-flip fd-flip-top"><span>0</span></div>'
-        + '<div class="fd-flip fd-flip-bottom"><span>0</span></div>';
-      digits.append(d);
-      return d;
-    });
+    const d = document.createElement('div');
+    d.className = 'flip-digit';
+    d.dataset.value = '';
+    d.innerHTML = '<div class="fd-half fd-top"><span>00</span></div>'
+      + '<div class="fd-half fd-bottom"><span>00</span></div>'
+      + '<div class="fd-flip fd-flip-top"><span>00</span></div>'
+      + '<div class="fd-flip fd-flip-bottom"><span>00</span></div>';
+    flipDigits[key] = d;
     const name = document.createElement('span');
     name.className = 'flip-name';
     name.textContent = label;
-    unit.append(digits, name);
+    unit.append(d, name);
     return unit;
   }));
 }
@@ -276,9 +271,7 @@ function tickCountdown() {
   $('countdown-label').textContent = label;
   if (!flipDigits) buildFlipClock();
   for (const [key, value] of Object.entries(parts)) {
-    const text = String(Math.min(value, 99)).padStart(2, '0');
-    setFlipDigit(flipDigits[key][0], text[0]);
-    setFlipDigit(flipDigits[key][1], text[1]);
+    setFlipDigit(flipDigits[key], String(Math.min(value, 99)).padStart(2, '0'));
   }
   box.hidden = false;
   if (target - now <= 1000) load();

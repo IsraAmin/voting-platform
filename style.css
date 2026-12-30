@@ -30,11 +30,10 @@ h2{margin:0;font-size:1.7rem;font-weight:900}
 .status{margin:0;color:var(--muted);font-weight:600}
 .countdown{margin:16px 0 4px;animation:rise .6s ease both}
 .countdown-label{margin:0 0 10px;font-weight:900;color:var(--ink)}
-.flip-row{display:flex;justify-content:center;gap:14px}
+.flip-row{display:flex;justify-content:center;gap:10px}
 .flip-unit{display:flex;flex-direction:column;align-items:center;gap:6px}
-.flip-digits{display:flex;gap:4px}
-.flip-digit{--fd-w:34px;--fd-h:54px;position:relative;width:var(--fd-w);height:var(--fd-h);
-  perspective:220px;font-size:2rem;font-weight:900;color:#f4f4f4;
+.flip-digit{--fd-w:72px;--fd-h:88px;position:relative;width:var(--fd-w);height:var(--fd-h);
+  perspective:300px;font-size:2.6rem;font-weight:900;color:#f4f4f4;
   font-variant-numeric:tabular-nums}
 .fd-half,.fd-flip{position:absolute;left:0;width:100%;height:50%;overflow:hidden;
   background:linear-gradient(180deg,#3d3d3d,#232323);border-radius:8px 8px 0 0;
@@ -179,6 +178,8 @@ button:disabled{opacity:.45;cursor:default}
   .thanks{padding-top:6vh}
   .orb{width:210px;height:210px}
   .check{font-size:5.2rem}
+  .flip-digit{--fd-w:108px;--fd-h:128px;font-size:4rem}
+  .flip-row{gap:18px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
