@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap");
 :root{
   --yellow:#ffd400;
   --yellow-2:#ffb300;
@@ -218,4 +218,4 @@ button:disabled{opacity:.45;cursor:default}
 .admin-link{position:fixed;top:14px;inset-inline-start:14px;z-index:20;background:var(--black);color:var(--yellow);text-decoration:none;font-weight:900;font-size:.88rem;padding:8px 16px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .admin-link{width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:1.25rem;line-height:1}
 
-@media (min-width:700px){body{font-family:"Noto Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}}
+@media (min-width:700px){body{font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif}}
