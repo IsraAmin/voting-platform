@@ -73,8 +73,8 @@ function showThanks(candidateName, minutesLeft) {
   $('thanks-screen').hidden = false;
   $('status').textContent = '';
   $('thanks-detail').textContent = minutesLeft > 0
-    ? `اخترت ${candidateName}. بتقدر تغيّر صوتك خلال ${minutesLeft} دقيقة.`
-    : `اخترت ${candidateName}. صوتك اتثبّت.`;
+    ? `اخترت ${candidateName}. يمكنك تغيير صوتك خلال ${minutesLeft} دقيقة.`
+    : `اخترت ${candidateName}. تم تثبيت صوتك.`;
   $('change').hidden = minutesLeft <= 0;
   // إعادة تشغيل الأنيميشن كل مرة تظهر الشاشة
   const screen = $('thanks-screen');
@@ -95,7 +95,7 @@ function render() {
     $('thanks-screen').hidden = true;
     $('vote-screen').hidden = false;
     $('confirm').hidden = true;
-    $('status').textContent = 'انتهى التصويت. دي النتيجة:';
+    $('status').textContent = 'انتهى التصويت. هذه هي النتيجة:';
     const top = Math.max(1, ...state.results.map(x => Number(x.total)));
     list.replaceChildren(...state.results.map((r, i) => {
       const x = { ...candidates.find(c => c.id === r.candidate_id), ...r };
@@ -126,11 +126,11 @@ function render() {
   const locked = mine && Date.now() >= lockAt;
   const minutesLeft = mine && !locked ? Math.ceil((lockAt - Date.now()) / 60000) : 0;
 
-  if (!deadline) $('status').textContent = 'التصويت لسه ما بدأ.';
-  else if (notStarted) $('status').textContent = `التصويت بيبدأ ${startsAt.toLocaleString('ar', { dateStyle: 'medium', timeStyle: 'short' })}.`;
-  else if (!mine) $('status').textContent = 'اختار مرشح واحد، وبعدها أكّد تصويتك.';
-  else if (locked) $('status').textContent = 'صوتك اتثبّت. النتيجة بتظهر بعد انتهاء التصويت.';
-  else $('status').textContent = `صوتك اتسجل. باقي ليك ${minutesLeft} دقيقة لو داير تغيّره.`;
+  if (!deadline) $('status').textContent = 'لم يبدأ التصويت بعد.';
+  else if (notStarted) $('status').textContent = `يبدأ التصويت في ${startsAt.toLocaleString('ar', { dateStyle: 'medium', timeStyle: 'short' })}.`;
+  else if (!mine) $('status').textContent = 'اختر مرشحاً واحداً، ثم أكّد تصويتك.';
+  else if (locked) $('status').textContent = 'تم تثبيت صوتك. ستظهر النتيجة بعد انتهاء التصويت.';
+  else $('status').textContent = `تم تسجيل صوتك. تبقّى لك ${minutesLeft} دقيقة إذا أردت تغييره.`;
 
   if (selected === null && mine) selected = mine.candidate_id;
 
@@ -159,13 +159,13 @@ async function load() {
     SB.from('candidates').select('*').order('id'),
     SB.rpc('my_vote', { p_device: device }),
   ]);
-  if (s.error || c.error || m.error) { $('status').textContent = 'حصل خطأ، حدّث الصفحة.'; return; }
+  if (s.error || c.error || m.error) { $('status').textContent = 'حدث خطأ، حدّث الصفحة.'; return; }
 
   state = { settings: s.data, candidates: c.data, mine: m.data[0] || null, results: null };
   const deadline = s.data.deadline ? new Date(s.data.deadline) : null;
   if (deadline && Date.now() >= deadline) {
     const r = await SB.rpc('get_results');
-    if (r.error) { $('status').textContent = 'حصل خطأ، حدّث الصفحة.'; return; }
+    if (r.error) { $('status').textContent = 'حدث خطأ، حدّث الصفحة.'; return; }
     state.results = r.data;
   }
   if (!onThanks || state.results) render();
@@ -176,15 +176,15 @@ $('confirm').onclick = async () => {
   if (selected === null || !state) return;
   const confirm = $('confirm');
   confirm.disabled = true;
-  confirm.textContent = 'جاري الحفظ...';
+  confirm.textContent = 'جارٍ الحفظ...';
   const { data, error } = await SB.rpc('cast_vote', {
     p_device: deviceId(), p_candidate: selected,
   });
   if (error) {
-    const message = error.message.includes('voting_not_started') ? 'التصويت لسه ما بدأ.'
-      : error.message.includes('vote_locked') ? 'فات وقت التغيير.'
-      : error.message.includes('voting_closed') ? 'التصويت مقفول.'
-      : 'ما اتسجل، جرّب تاني.';
+    const message = error.message.includes('voting_not_started') ? 'لم يبدأ التصويت بعد.'
+      : error.message.includes('vote_locked') ? 'انتهى وقت التغيير.'
+      : error.message.includes('voting_closed') ? 'التصويت مغلق.'
+      : 'لم يتم التسجيل، حاول مرة أخرى.';
     await load();
     const box = $('error');
     box.textContent = message;
@@ -258,8 +258,8 @@ function tickCountdown() {
   const { starts_at, deadline } = state.settings;
   const now = Date.now();
   let target = null, label = '';
-  if (starts_at && now < new Date(starts_at)) { target = new Date(starts_at); label = 'التصويت بيبدأ بعد'; }
-  else if (deadline && now < new Date(deadline)) { target = new Date(deadline); label = 'التصويت بينتهي بعد'; }
+  if (starts_at && now < new Date(starts_at)) { target = new Date(starts_at); label = 'يبدأ التصويت في بعد'; }
+  else if (deadline && now < new Date(deadline)) { target = new Date(deadline); label = 'ينتهي التصويت بعد'; }
   if (!target) { box.hidden = true; return; }
   let s = Math.max(0, Math.floor((target - now) / 1000));
   const parts = {

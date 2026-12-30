@@ -4,7 +4,7 @@ async function show() {
   const { data: { session } } = await SB.auth.getSession();
   if (!session) return;
   const { data: ok } = await SB.rpc('is_admin');
-  if (!ok) { alert('الحساب ده ما أدمن.'); await SB.auth.signOut(); return; }
+  if (!ok) { alert('هذا الحساب ليس مسؤولاً.'); await SB.auth.signOut(); return; }
   $('login').hidden = true;
   $('panel').hidden = false;
 
@@ -26,7 +26,7 @@ async function list() {
     SB.rpc('get_results'),
     SB.from('candidates').select('*').order('id'),
   ]);
-  if (r.error || c.error) return alert('ما قدرت أجيب المرشحين.');
+  if (r.error || c.error) return alert('تعذّر جلب المرشحين.');
   const data = r.data.map(x => ({ ...c.data.find(y => y.id === x.candidate_id), ...x }));
   $('list').replaceChildren(...data.map(x => {
     const el = document.createElement('div');
@@ -48,7 +48,7 @@ async function list() {
     b.disabled = x.total > 0;
     b.onclick = async () => {
       const r = await SB.from('candidates').delete().eq('id', x.candidate_id);
-      if (r.error) alert('ما اتحذف.');
+      if (r.error) alert('لم يتم الحذف.');
       list();
     };
     span.style.flex = '1';
@@ -60,7 +60,7 @@ async function list() {
 $('login').onsubmit = async (e) => {
   e.preventDefault();
   const { error } = await SB.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
-  if (error) return alert('الإيميل أو كلمة السر غلط.');
+  if (error) return alert('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
   show();
 };
 
@@ -68,11 +68,11 @@ $('settings').onsubmit = async (e) => {
   e.preventDefault();
   const starts = $('starts').value ? new Date($('starts').value) : null;
   const deadline = new Date($('deadline').value);
-  if (starts && starts >= deadline) return alert('بداية التصويت لازم تكون قبل نهايته.');
+  if (starts && starts >= deadline) return alert('يجب أن تكون بداية التصويت قبل نهايته.');
   const { error } = await SB.from('settings')
     .update({ title: $('title').value, starts_at: starts ? starts.toISOString() : null, deadline: deadline.toISOString() })
     .eq('id', true);
-  alert(error ? 'ما اتحفظ. اتأكدي إنك شغّلتي كود بداية التصويت في Supabase.' : 'اتحفظ.');
+  alert(error ? 'لم يتم الحفظ. تأكد من تشغيل كود بداية التصويت في Supabase.' : 'تم الحفظ.');
 };
 
 $('add').onsubmit = async (e) => {
@@ -82,7 +82,7 @@ $('add').onsubmit = async (e) => {
     gender: $('gender').value,
     photo_url: $('photo').value.trim() || null,
   });
-  if (error) return alert('ما اتضاف.');
+  if (error) return alert('لم تتم الإضافة.');
   $('name').value = '';
   $('photo').value = '';
   list();
@@ -96,7 +96,7 @@ $('edit').onsubmit = async (e) => {
     gender: $('edit-gender').value,
     photo_url: $('edit-photo').value.trim() || null,
   }).eq('id', editingId);
-  if (error) return alert('ما اتعدّل.');
+  if (error) return alert('لم يتم التعديل.');
   editingId = null;
   $('edit').hidden = true;
   list();
