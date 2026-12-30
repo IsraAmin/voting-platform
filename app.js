@@ -282,3 +282,15 @@ function tickCountdown() {
 load();
 setInterval(load, 30000);
 setInterval(tickCountdown, 1000);
+
+// زر لوحة التحكم يظهر فقط للحساب المسؤول المسجّل دخوله في هذا الجهاز
+async function showAdminLinkIfAdmin() {
+  try {
+    const { data: { session } } = await SB.auth.getSession();
+    if (!session) return;
+    const { data: ok } = await SB.rpc('is_admin');
+    $('admin-link').hidden = !ok;
+  } catch (_) { /* يبقى الزر مخفياً */ }
+}
+showAdminLinkIfAdmin();
+SB.auth.onAuthStateChange(() => showAdminLinkIfAdmin());

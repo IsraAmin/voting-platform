@@ -214,3 +214,4 @@ button:disabled{opacity:.45;cursor:default}
   .card .avatar{width:44px;height:44px}
   .confirm{margin-top:12px;padding:11px 22px}
 }
+.admin-link{position:fixed;top:14px;inset-inline-start:14px;z-index:20;background:var(--black);color:var(--yellow);text-decoration:none;font-weight:900;font-size:.88rem;padding:8px 16px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
