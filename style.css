@@ -136,4 +136,22 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
 @keyframes grow{from{width:0}}
+/* آيباد وديسكتوب: التصميم يتمدد بدل عمود تلفون ضيق في النص */
+@media (min-width:700px){
+  main,.phone{max-width:880px;padding:52px 36px 64px}
+  h1{font-size:2.7rem}
+  .status{font-size:1.1rem}
+  .list{grid-template-columns:1fr 1fr;gap:18px}
+  .list .card:last-child:nth-child(odd){grid-column:1/-1;width:min(100%,430px);justify-self:center}
+  .card{padding:18px 20px;border-radius:24px}
+  .card .avatar{width:60px;height:60px;font-size:1.55rem}
+  .card .name{font-size:1.2rem}
+  .confirm{display:block;width:min(100%,440px);margin-inline:auto;font-size:1.15rem;padding:17px 24px}
+  .thanks{padding-top:6vh}
+  .orb{width:210px;height:210px}
+  .check{font-size:5.2rem}
+  .ring-a{width:820px;height:300px;bottom:-190px}
+  .ring-b{width:1080px;height:380px;bottom:-250px}
+  .stripe{width:520px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
