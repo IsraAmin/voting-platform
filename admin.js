@@ -105,7 +105,7 @@ $('edit').onsubmit = async (e) => {
 $('edit-cancel').onclick = () => { editingId = null; $('edit').hidden = true; };
 
 $('reset').onclick = async () => {
-  if (!confirm('سيتم حذف جميع الأصوات الحالية نهائياً لبدء تصويت جديد. هل أنت متأكد؟')) return;
+  if (!confirm('سيتم حذف جميع الأصوات الحالية نهائياً لبدء تصويت جديد. هل أنتِ متأكدة؟')) return;
   const { data, error } = await SB.from('votes').delete()
     .neq('device_id', '00000000-0000-0000-0000-000000000000').select();
   if (error) return alert('لم يتم الحذف.');

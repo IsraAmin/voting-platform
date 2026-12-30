@@ -260,7 +260,7 @@ function tickCountdown() {
   const { starts_at, deadline } = state.settings;
   const now = Date.now();
   let target = null, label = '';
-  if (starts_at && now < new Date(starts_at)) { target = new Date(starts_at); label = 'يبدأ التصويت في بعد'; }
+  if (starts_at && now < new Date(starts_at)) { target = new Date(starts_at); label = 'يبدأ التصويت بعد'; }
   else if (deadline && now < new Date(deadline)) { target = new Date(deadline); label = 'ينتهي التصويت بعد'; }
   if (!target) { box.hidden = true; return; }
   let s = Math.max(0, Math.floor((target - now) / 1000));
