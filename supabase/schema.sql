@@ -4,6 +4,8 @@ create table public.admins (
 create table public.candidates (
   id bigint generated always as identity primary key,
   name text not null check (length(btrim(name)) between 1 and 100),
+  gender text not null default 'male' check (gender in ('male','female')),
+  photo_url text,
   created_at timestamptz not null default now()
 );
 create table public.settings (

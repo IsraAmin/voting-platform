@@ -19,24 +19,29 @@ async function show() {
   await list();
 }
 
+let editingId = null;
+
 async function list() {
-  const { data, error } = await SB.rpc('get_results');
-  if (error) return alert('ما قدرت أجيب المرشحين.');
+  const [r, c] = await Promise.all([
+    SB.rpc('get_results'),
+    SB.from('candidates').select('*').order('id'),
+  ]);
+  if (r.error || c.error) return alert('ما قدرت أجيب المرشحين.');
+  const data = r.data.map(x => ({ ...c.data.find(y => y.id === x.candidate_id), ...x }));
   $('list').replaceChildren(...data.map(x => {
     const el = document.createElement('div');
     el.className = 'card';
     const span = document.createElement('span');
-    span.textContent = `${x.name} — ${x.total} صوت`;
+    span.textContent = `${x.name} (${x.gender === 'female' ? 'أنثى' : 'ذكر'}) — ${x.total} صوت`;
     const edit = document.createElement('button');
     edit.textContent = 'تعديل';
-    edit.onclick = async () => {
-      const name = prompt('اسم المرشح:', x.name);
-      if (name === null) return;
-      const clean = name.trim();
-      if (!clean || clean.length > 100) return alert('الاسم ما صحيح.');
-      const r = await SB.from('candidates').update({ name: clean }).eq('id', x.candidate_id);
-      if (r.error) alert('ما اتعدّل.');
-      list();
+    edit.onclick = () => {
+      editingId = x.candidate_id;
+      $('edit-name').value = x.name;
+      $('edit-gender').value = x.gender === 'female' ? 'female' : 'male';
+      $('edit-photo').value = x.photo_url || '';
+      $('edit').hidden = false;
+      $('edit').scrollIntoView({ behavior: 'smooth' });
     };
     const b = document.createElement('button');
     b.textContent = 'حذف';
@@ -72,10 +77,31 @@ $('settings').onsubmit = async (e) => {
 
 $('add').onsubmit = async (e) => {
   e.preventDefault();
-  const { error } = await SB.from('candidates').insert({ name: $('name').value.trim() });
+  const { error } = await SB.from('candidates').insert({
+    name: $('name').value.trim(),
+    gender: $('gender').value,
+    photo_url: $('photo').value.trim() || null,
+  });
   if (error) return alert('ما اتضاف.');
   $('name').value = '';
+  $('photo').value = '';
   list();
 };
+
+$('edit').onsubmit = async (e) => {
+  e.preventDefault();
+  if (editingId === null) return;
+  const { error } = await SB.from('candidates').update({
+    name: $('edit-name').value.trim(),
+    gender: $('edit-gender').value,
+    photo_url: $('edit-photo').value.trim() || null,
+  }).eq('id', editingId);
+  if (error) return alert('ما اتعدّل.');
+  editingId = null;
+  $('edit').hidden = true;
+  list();
+};
+
+$('edit-cancel').onclick = () => { editingId = null; $('edit').hidden = true; };
 
 show();

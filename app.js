@@ -14,6 +14,19 @@ function deviceId() {
   return id;
 }
 
+// صورة افتراضية بتبيّن ذكر ولا أنثى لو ما في صورة حقيقية
+function defaultAvatar(gender) {
+  const female = gender === 'female';
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">
+    ${female
+      ? `<path d="M32 4c11 0 18 8 18 19 0 8-3 14-7 18l4 13H17l4-13c-4-4-7-10-7-18C14 12 21 4 32 4z" fill="#111005"/>
+         <circle cx="32" cy="24" r="10" fill="#ffd400"/>`
+      : `<circle cx="32" cy="22" r="12" fill="#111005"/>
+         <path d="M20 20c1-8 6-12 12-12s11 4 12 12c-3-4-7-6-12-6s-9 2-12 6z" fill="#ffd400"/>`}
+    <path d="M10 58c2-11 11-16 22-16s20 5 22 16z" fill="#111005"/>
+  </svg>`;
+}
+
 function candidateCard(x, i, opts) {
   const el = document.createElement('button');
   el.type = 'button';
@@ -25,7 +38,15 @@ function candidateCard(x, i, opts) {
 
   const avatar = document.createElement('span');
   avatar.className = 'avatar';
-  avatar.textContent = x.name.trim().charAt(0) || '؟';
+  if (x.photo_url && /^https:\/\//.test(x.photo_url)) {
+    const img = document.createElement('img');
+    img.src = x.photo_url;
+    img.alt = x.name;
+    img.onerror = () => { avatar.innerHTML = defaultAvatar(x.gender); };
+    avatar.append(img);
+  } else {
+    avatar.innerHTML = defaultAvatar(x.gender);
+  }
 
   const who = document.createElement('span');
   who.className = 'who';
@@ -76,12 +97,13 @@ function render() {
     $('confirm').hidden = true;
     $('status').textContent = 'انتهى التصويت. دي النتيجة:';
     const top = Math.max(1, ...state.results.map(x => Number(x.total)));
-    list.replaceChildren(...state.results.map((x, i) => {
+    list.replaceChildren(...state.results.map((r, i) => {
+      const x = { ...candidates.find(c => c.id === r.candidate_id), ...r };
       const el = candidateCard(x, i, {
         mine: mine && mine.candidate_id === x.candidate_id,
         selected: mine && mine.candidate_id === x.candidate_id,
         disabled: true,
-        hint: mine && mine.candidate_id === x.candidate_id ? 'اختيارك' : 'مرشح',
+        hint: mine && mine.candidate_id === x.candidate_id ? 'اختيارك' : (x.gender === 'female' ? 'مرشحة' : 'مرشح'),
       });
       const total = document.createElement('strong');
       total.className = 'total';
@@ -118,7 +140,7 @@ function render() {
     disabled: !deadline || notStarted || locked,
     hint: selected === x.id ? 'تم الاختيار ✓'
       : mine && mine.candidate_id === x.id ? 'اختيارك الحالي'
-      : 'اضغط للاختيار',
+      : `${x.gender === 'female' ? 'مرشحة' : 'مرشح'} • اضغط للاختيار`,
     onPick: () => { selected = x.id; render(); },
   })));
 
@@ -134,7 +156,7 @@ async function load() {
   const device = deviceId();
   const [s, c, m] = await Promise.all([
     SB.from('settings').select('*').single(),
-    SB.from('candidates').select('id,name').order('id'),
+    SB.from('candidates').select('*').order('id'),
     SB.rpc('my_vote', { p_device: device }),
   ]);
   if (s.error || c.error || m.error) { $('status').textContent = 'حصل خطأ، حدّث الصفحة.'; return; }
@@ -147,6 +169,7 @@ async function load() {
     state.results = r.data;
   }
   if (!onThanks || state.results) render();
+  tickCountdown();
 }
 
 $('confirm').onclick = async () => {
@@ -182,5 +205,24 @@ $('change').onclick = () => {
   render();
 };
 
+function tickCountdown() {
+  const box = $('countdown');
+  if (!state || onThanks) { box.hidden = true; return; }
+  const { starts_at, deadline } = state.settings;
+  const now = Date.now();
+  let target = null, label = '';
+  if (starts_at && now < new Date(starts_at)) { target = new Date(starts_at); label = 'التصويت بيبدأ بعد'; }
+  else if (deadline && now < new Date(deadline)) { target = new Date(deadline); label = 'التصويت بينتهي بعد'; }
+  if (!target) { box.hidden = true; return; }
+  let s = Math.max(0, Math.floor((target - now) / 1000));
+  const d = Math.floor(s / 86400); s %= 86400;
+  const pad = (n) => String(n).padStart(2, '0');
+  const clock = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}`;
+  box.textContent = `${label} ${d ? d + ' يوم و ' : ''}${clock}`;
+  box.hidden = false;
+  if (target - now <= 1000) load();
+}
+
 load();
 setInterval(load, 30000);
+setInterval(tickCountdown, 1000);
