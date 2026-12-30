@@ -1,0 +1,16 @@
+{
+  "name": "التصويت — Batch 22",
+  "short_name": "تصويت Batch 22",
+  "description": "منصة تصويت Batch 22",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffd400",
+  "theme_color": "#ffd400",
+  "icons": [
+    { "src": "cover.jpg", "sizes": "1254x1254", "type": "image/jpeg", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
