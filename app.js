@@ -215,10 +215,24 @@ function tickCountdown() {
   else if (deadline && now < new Date(deadline)) { target = new Date(deadline); label = 'التصويت بينتهي بعد'; }
   if (!target) { box.hidden = true; return; }
   let s = Math.max(0, Math.floor((target - now) / 1000));
-  const d = Math.floor(s / 86400); s %= 86400;
-  const pad = (n) => String(n).padStart(2, '0');
-  const clock = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}`;
-  box.textContent = `${label} ${d ? d + ' يوم و ' : ''}${clock}`;
+  const parts = {
+    'cd-days': Math.floor(s / 86400),
+    'cd-hours': Math.floor(s % 86400 / 3600),
+    'cd-minutes': Math.floor(s % 3600 / 60),
+    'cd-seconds': s % 60,
+  };
+  $('countdown-label').textContent = label;
+  for (const [id, value] of Object.entries(parts)) {
+    const el = $(id);
+    const text = String(value).padStart(2, '0');
+    if (el.textContent !== text) {
+      const card = el.parentElement;
+      card.classList.remove('flipping');
+      void card.offsetWidth;              // إعادة تشغيل أنيميشن التقلّب
+      el.textContent = text;
+      card.classList.add('flipping');
+    }
+  }
   box.hidden = false;
   if (target - now <= 1000) load();
 }
