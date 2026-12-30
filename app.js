@@ -69,6 +69,7 @@ function candidateCard(x, i, opts) {
 
 function showThanks(candidateName, minutesLeft) {
   onThanks = true;
+  window.scrollTo({ top: 0, behavior: 'instant' });   // الصفحة تظهر من الأول
   $('vote-screen').hidden = true;
   $('thanks-screen').hidden = false;
   $('status').textContent = '';
@@ -200,6 +201,7 @@ $('confirm').onclick = async () => {
 
 $('change').onclick = () => {
   onThanks = false;
+  window.scrollTo({ top: 0, behavior: 'instant' });
   $('thanks-screen').hidden = true;
   $('vote-screen').hidden = false;
   render();
