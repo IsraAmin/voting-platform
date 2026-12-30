@@ -105,11 +105,17 @@ $('edit').onsubmit = async (e) => {
 $('edit-cancel').onclick = () => { editingId = null; $('edit').hidden = true; };
 
 $('reset').onclick = async () => {
-  if (!confirm('سيتم حذف جميع الأصوات الحالية نهائياً لبدء تصويت جديد. هل أنتِ متأكدة؟')) return;
+  if (!confirm('سيتم حذف جميع الأصوات الحالية ومسح موعدي بداية التصويت ونهايته نهائياً، كأن التصويت لم يبدأ بعد. هل أنتِ متأكدة؟')) return;
   const { data, error } = await SB.from('votes').delete()
     .neq('device_id', '00000000-0000-0000-0000-000000000000').select();
   if (error) return alert('لم يتم الحذف.');
-  alert(`تم حذف ${data.length} صوت. الآن حدّث العنوان والمواعيد والمرشحين ثم احفظ.`);
+  const { error: settingsError } = await SB.from('settings')
+    .update({ starts_at: null, deadline: null })
+    .eq('id', true);
+  if (settingsError) return alert(`تم حذف ${data.length} صوت، لكن تعذّر مسح موعدي البداية والنهاية.`);
+  $('starts').value = '';
+  $('deadline').value = '';
+  alert(`تم حذف ${data.length} صوت ومسح موعدي البداية والنهاية. التصويت الآن كأنه لم يبدأ بعد.`);
   list();
 };
 
