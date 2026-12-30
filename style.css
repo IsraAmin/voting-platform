@@ -36,18 +36,31 @@ h2{margin:0;font-size:1.7rem;font-weight:900}
 .status{margin:0;color:var(--muted);font-weight:600}
 .countdown{margin:16px 0 4px;animation:rise .6s ease both}
 .countdown-label{margin:0 0 10px;font-weight:900;color:var(--ink)}
-.flip-row{display:flex;justify-content:center;gap:10px;perspective:600px}
+.flip-row{display:flex;justify-content:center;gap:14px}
 .flip-unit{display:flex;flex-direction:column;align-items:center;gap:6px}
-.flip-card{position:relative;width:66px;height:82px;border-radius:14px;display:grid;place-items:center;
-  background:linear-gradient(180deg,#3a3a3a 0%,#1c1c1c 49%,#0d0d0d 51%,#242424 100%);
-  box-shadow:0 14px 28px rgba(60,40,0,.45),inset 0 1px 0 rgba(255,255,255,.25);
-  transform-style:preserve-3d}
-.flip-card::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;
-  background:rgba(0,0,0,.85);box-shadow:0 1px 0 rgba(255,255,255,.14)}
-.flip-card span{font-size:2.5rem;font-weight:900;line-height:1;color:#f4f4f4;
-  font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.6)}
-.flip-card.flipping{animation:flipDown .55s ease}
-@keyframes flipDown{0%{transform:rotateX(0)}45%{transform:rotateX(-88deg)}55%{transform:rotateX(88deg)}100%{transform:rotateX(0)}}
+.flip-digits{display:flex;gap:4px}
+.flip-digit{--fd-w:34px;--fd-h:54px;position:relative;width:var(--fd-w);height:var(--fd-h);
+  perspective:220px;font-size:2rem;font-weight:900;color:#f4f4f4;
+  font-variant-numeric:tabular-nums}
+.fd-half,.fd-flip{position:absolute;left:0;width:100%;height:50%;overflow:hidden;
+  background:linear-gradient(180deg,#3d3d3d,#232323);border-radius:8px 8px 0 0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.fd-half span,.fd-flip span{display:block;height:var(--fd-h);line-height:var(--fd-h);text-align:center}
+.fd-top{top:0}
+.fd-bottom{bottom:0;border-radius:0 0 8px 8px;background:linear-gradient(180deg,#191919,#2b2b2b);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.08)}
+.fd-bottom span,.fd-flip-bottom span{transform:translateY(-50%)}
+.fd-flip{visibility:hidden;z-index:2;backface-visibility:hidden}
+.fd-flip-top{top:0;transform-origin:center bottom}
+.fd-flip-bottom{bottom:0;border-radius:0 0 8px 8px;transform-origin:center top;
+  background:linear-gradient(180deg,#191919,#2b2b2b)}
+.flip-digit.flipping .fd-flip{visibility:visible}
+.flip-digit.flipping .fd-flip-top{animation:fdTop .3s ease-in forwards}
+.flip-digit.flipping .fd-flip-bottom{animation:fdBottom .3s ease-out .3s forwards}
+@keyframes fdTop{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@keyframes fdBottom{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
+.flip-digit::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;z-index:3;
+  background:rgba(0,0,0,.9);box-shadow:0 1px 0 rgba(255,255,255,.12)}
 .flip-name{font-size:.78rem;font-weight:800;letter-spacing:.08em;color:#7a5200}
 .screen{margin-top:26px;animation:rise .55s ease both}
 .list{display:grid;gap:14px}

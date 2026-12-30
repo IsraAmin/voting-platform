@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="1254">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://israamin.github.io/voting-platform/cover.jpg">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -34,12 +34,7 @@
     <p id="status" class="status">جاري التحميل...</p>
     <div id="countdown" class="countdown" hidden>
       <p id="countdown-label" class="countdown-label"></p>
-      <div class="flip-row" dir="ltr">
-        <div class="flip-unit"><div class="flip-card"><span id="cd-days">00</span></div><span class="flip-name">أيام</span></div>
-        <div class="flip-unit"><div class="flip-card"><span id="cd-hours">00</span></div><span class="flip-name">ساعات</span></div>
-        <div class="flip-unit"><div class="flip-card"><span id="cd-minutes">00</span></div><span class="flip-name">دقائق</span></div>
-        <div class="flip-unit"><div class="flip-card"><span id="cd-seconds">00</span></div><span class="flip-name">ثواني</span></div>
-      </div>
+      <div class="flip-row" id="flip-row" dir="ltr"></div>
     </div>
   </header>
 
@@ -66,6 +61,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

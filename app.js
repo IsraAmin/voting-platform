@@ -205,6 +205,58 @@ $('change').onclick = () => {
   render();
 };
 
+const FLIP_UNITS = [['days', 'أيام'], ['hours', 'ساعات'], ['minutes', 'دقائق'], ['seconds', 'ثواني']];
+let flipDigits = null;   // { days: [digitEl, digitEl], ... }
+
+function buildFlipClock() {
+  flipDigits = {};
+  $('flip-row').replaceChildren(...FLIP_UNITS.map(([key, label]) => {
+    const unit = document.createElement('div');
+    unit.className = 'flip-unit';
+    const digits = document.createElement('div');
+    digits.className = 'flip-digits';
+    flipDigits[key] = [0, 1].map(() => {
+      const d = document.createElement('div');
+      d.className = 'flip-digit';
+      d.dataset.value = '';
+      d.innerHTML = '<div class="fd-half fd-top"><span>0</span></div>'
+        + '<div class="fd-half fd-bottom"><span>0</span></div>'
+        + '<div class="fd-flip fd-flip-top"><span>0</span></div>'
+        + '<div class="fd-flip fd-flip-bottom"><span>0</span></div>';
+      digits.append(d);
+      return d;
+    });
+    const name = document.createElement('span');
+    name.className = 'flip-name';
+    name.textContent = label;
+    unit.append(digits, name);
+    return unit;
+  }));
+}
+
+function setFlipDigit(d, value) {
+  if (d.dataset.value === value) return;
+  const old = d.dataset.value || value;
+  d.dataset.value = value;
+  const top = d.querySelector('.fd-top span');
+  const bottom = d.querySelector('.fd-bottom span');
+  const flipTop = d.querySelector('.fd-flip-top span');
+  const flipBottom = d.querySelector('.fd-flip-bottom span');
+  if (old === value) { top.textContent = bottom.textContent = value; return; }
+  top.textContent = value;          // النص الفوق الجديد بيظهر ورا الورقة البتتقلب
+  bottom.textContent = old;
+  flipTop.textContent = old;        // الورقة الفوق القديمة بتنزل
+  flipBottom.textContent = value;   // والورقة التحت الجديدة بتطلع
+  d.classList.remove('flipping');
+  void d.offsetWidth;
+  d.classList.add('flipping');
+  clearTimeout(d._flipTimer);
+  d._flipTimer = setTimeout(() => {
+    bottom.textContent = value;
+    d.classList.remove('flipping');
+  }, 650);
+}
+
 function tickCountdown() {
   const box = $('countdown');
   if (!state || onThanks) { box.hidden = true; return; }
@@ -216,22 +268,17 @@ function tickCountdown() {
   if (!target) { box.hidden = true; return; }
   let s = Math.max(0, Math.floor((target - now) / 1000));
   const parts = {
-    'cd-days': Math.floor(s / 86400),
-    'cd-hours': Math.floor(s % 86400 / 3600),
-    'cd-minutes': Math.floor(s % 3600 / 60),
-    'cd-seconds': s % 60,
+    days: Math.floor(s / 86400),
+    hours: Math.floor(s % 86400 / 3600),
+    minutes: Math.floor(s % 3600 / 60),
+    seconds: s % 60,
   };
   $('countdown-label').textContent = label;
-  for (const [id, value] of Object.entries(parts)) {
-    const el = $(id);
-    const text = String(value).padStart(2, '0');
-    if (el.textContent !== text) {
-      const card = el.parentElement;
-      card.classList.remove('flipping');
-      void card.offsetWidth;              // إعادة تشغيل أنيميشن التقلّب
-      el.textContent = text;
-      card.classList.add('flipping');
-    }
+  if (!flipDigits) buildFlipClock();
+  for (const [key, value] of Object.entries(parts)) {
+    const text = String(Math.min(value, 99)).padStart(2, '0');
+    setFlipDigit(flipDigits[key][0], text[0]);
+    setFlipDigit(flipDigits[key][1], text[1]);
   }
   box.hidden = false;
   if (target - now <= 1000) load();
