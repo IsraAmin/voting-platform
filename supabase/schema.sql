@@ -9,6 +9,7 @@ create table public.candidates (
 create table public.settings (
   id boolean primary key default true check (id),
   title text not null default 'التصويت',
+  starts_at timestamptz,
   deadline timestamptz
 );
 insert into public.settings default values;
@@ -40,10 +41,14 @@ create policy "admin update settings" on public.settings for update to authentic
 create function public.cast_vote(p_device uuid, p_candidate bigint) returns timestamptz
 language plpgsql security definer set search_path = '' as $$
 declare
+  v_starts timestamptz;
   v_deadline timestamptz;
   v_first timestamptz;
 begin
-  select deadline into v_deadline from public.settings;
+  select starts_at, deadline into v_starts, v_deadline from public.settings;
+  if v_starts is not null and now() < v_starts then
+    raise exception 'voting_not_started';
+  end if;
   if v_deadline is null or now() >= v_deadline then
     raise exception 'voting_closed';
   end if;

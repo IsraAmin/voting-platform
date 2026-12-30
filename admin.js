@@ -8,12 +8,14 @@ async function show() {
   $('login').hidden = true;
   $('panel').hidden = false;
 
-  const { data: s } = await SB.from('settings').select('title,deadline').single();
+  const { data: s } = await SB.from('settings').select('*').single();
   $('title').value = s.title;
-  if (s.deadline) {
-    const d = new Date(s.deadline);
-    $('deadline').value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  }
+  const toLocal = (v) => {
+    const d = new Date(v);
+    return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  };
+  if (s.starts_at) $('starts').value = toLocal(s.starts_at);
+  if (s.deadline) $('deadline').value = toLocal(s.deadline);
   await list();
 }
 
@@ -25,6 +27,17 @@ async function list() {
     el.className = 'card';
     const span = document.createElement('span');
     span.textContent = `${x.name} — ${x.total} صوت`;
+    const edit = document.createElement('button');
+    edit.textContent = 'تعديل';
+    edit.onclick = async () => {
+      const name = prompt('اسم المرشح:', x.name);
+      if (name === null) return;
+      const clean = name.trim();
+      if (!clean || clean.length > 100) return alert('الاسم ما صحيح.');
+      const r = await SB.from('candidates').update({ name: clean }).eq('id', x.candidate_id);
+      if (r.error) alert('ما اتعدّل.');
+      list();
+    };
     const b = document.createElement('button');
     b.textContent = 'حذف';
     b.disabled = x.total > 0;
@@ -33,7 +46,8 @@ async function list() {
       if (r.error) alert('ما اتحذف.');
       list();
     };
-    el.append(span, b);
+    span.style.flex = '1';
+    el.append(span, edit, b);
     return el;
   }));
 }
@@ -47,10 +61,13 @@ $('login').onsubmit = async (e) => {
 
 $('settings').onsubmit = async (e) => {
   e.preventDefault();
+  const starts = $('starts').value ? new Date($('starts').value) : null;
+  const deadline = new Date($('deadline').value);
+  if (starts && starts >= deadline) return alert('بداية التصويت لازم تكون قبل نهايته.');
   const { error } = await SB.from('settings')
-    .update({ title: $('title').value, deadline: new Date($('deadline').value).toISOString() })
+    .update({ title: $('title').value, starts_at: starts ? starts.toISOString() : null, deadline: deadline.toISOString() })
     .eq('id', true);
-  alert(error ? 'ما اتحفظ.' : 'اتحفظ.');
+  alert(error ? 'ما اتحفظ. اتأكدي إنك شغّلتي كود بداية التصويت في Supabase.' : 'اتحفظ.');
 };
 
 $('add').onsubmit = async (e) => {

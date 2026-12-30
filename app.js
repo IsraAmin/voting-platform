@@ -98,11 +98,14 @@ function render() {
     return;
   }
 
+  const startsAt = settings.starts_at ? new Date(settings.starts_at) : null;
+  const notStarted = startsAt && Date.now() < startsAt;
   const lockAt = mine ? new Date(mine.first_voted_at).getTime() + HOUR : null;
   const locked = mine && Date.now() >= lockAt;
   const minutesLeft = mine && !locked ? Math.ceil((lockAt - Date.now()) / 60000) : 0;
 
   if (!deadline) $('status').textContent = 'التصويت لسه ما بدأ.';
+  else if (notStarted) $('status').textContent = `التصويت بيبدأ ${startsAt.toLocaleString('ar', { dateStyle: 'medium', timeStyle: 'short' })}.`;
   else if (!mine) $('status').textContent = 'اختار مرشح واحد، وبعدها أكّد تصويتك.';
   else if (locked) $('status').textContent = 'صوتك اتثبّت. النتيجة بتظهر بعد انتهاء التصويت.';
   else $('status').textContent = `صوتك اتسجل. باقي ليك ${minutesLeft} دقيقة لو داير تغيّره.`;
@@ -112,7 +115,7 @@ function render() {
   list.replaceChildren(...candidates.map((x, i) => candidateCard(x, i, {
     selected: selected === x.id,
     mine: mine && mine.candidate_id === x.id,
-    disabled: !deadline || locked,
+    disabled: !deadline || notStarted || locked,
     hint: selected === x.id ? 'تم الاختيار ✓'
       : mine && mine.candidate_id === x.id ? 'اختيارك الحالي'
       : 'اضغط للاختيار',
@@ -121,7 +124,7 @@ function render() {
 
   const confirm = $('confirm');
   confirm.hidden = false;
-  confirm.disabled = !deadline || locked || selected === null
+  confirm.disabled = !deadline || notStarted || locked || selected === null
     || (mine && selected === mine.candidate_id);
   confirm.textContent = mine && selected !== mine.candidate_id
     ? 'تأكيد تغيير الصوت' : 'تأكيد التصويت';
@@ -130,7 +133,7 @@ function render() {
 async function load() {
   const device = deviceId();
   const [s, c, m] = await Promise.all([
-    SB.from('settings').select('title,deadline').single(),
+    SB.from('settings').select('*').single(),
     SB.from('candidates').select('id,name').order('id'),
     SB.rpc('my_vote', { p_device: device }),
   ]);
@@ -155,7 +158,8 @@ $('confirm').onclick = async () => {
     p_device: deviceId(), p_candidate: selected,
   });
   if (error) {
-    const message = error.message.includes('vote_locked') ? 'فات وقت التغيير.'
+    const message = error.message.includes('voting_not_started') ? 'التصويت لسه ما بدأ.'
+      : error.message.includes('vote_locked') ? 'فات وقت التغيير.'
       : error.message.includes('voting_closed') ? 'التصويت مقفول.'
       : 'ما اتسجل، جرّب تاني.';
     await load();
