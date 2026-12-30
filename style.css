@@ -10,7 +10,7 @@
 html{min-height:100%}
 body{
   margin:0;min-height:100dvh;color:var(--ink);overflow-x:hidden;
-  font:16px/1.7 "Noto Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
+  font:16px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif;
   background:
     radial-gradient(120% 70% at 50% 0%,#fff3a6 0%,transparent 55%),
     linear-gradient(180deg,#ffe45c 0%,var(--yellow) 45%,var(--yellow-2) 100%);
@@ -217,3 +217,5 @@ button:disabled{opacity:.45;cursor:default}
 }
 .admin-link{position:fixed;top:14px;inset-inline-start:14px;z-index:20;background:var(--black);color:var(--yellow);text-decoration:none;font-weight:900;font-size:.88rem;padding:8px 16px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .admin-link{width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:1.25rem;line-height:1}
+
+@media (min-width:700px){body{font-family:"Noto Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}}
