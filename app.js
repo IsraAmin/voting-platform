@@ -162,6 +162,7 @@ async function load() {
   ]);
   if (s.error || c.error || m.error) { $('status').textContent = 'حدث خطأ، حدّث الصفحة.'; return; }
 
+  applyTheme(s.data);
   state = { settings: s.data, candidates: c.data, mine: m.data[0] || null, results: null };
   const deadline = s.data.deadline ? new Date(s.data.deadline) : null;
   if (deadline && Date.now() >= deadline) {

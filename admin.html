@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة التحكم</title><link rel="icon" type="image/svg+xml" href="favicon.svg?v=1"><link rel="apple-touch-icon" href="favicon.svg?v=1"><link rel="stylesheet" href="style.css?v=20"></head>
+<title>لوحة التحكم</title><link rel="icon" type="image/svg+xml" href="favicon.svg?v=1"><link rel="apple-touch-icon" href="favicon.svg?v=1"><link rel="stylesheet" href="style.css?v=21"></head>
 <body>
 <div class="bg" aria-hidden="true"><span class="glow"></span></div>
 <main>
@@ -16,6 +16,11 @@
     <label>عنوان التصويت<input id="title" required></label>
     <label>بداية التصويت<input id="starts" type="datetime-local"></label>
     <label>نهاية التصويت<input id="deadline" type="datetime-local" required></label>
+    <h3>ألوان المنصة</h3>
+    <label>لون الخلفية<input id="bg-color" type="color" value="#ffd400"></label>
+    <label>درجة الخلفية الثانية<input id="shade-color" type="color" value="#ffb300"></label>
+    <label>لون الأزرار والكروت<input id="button-color" type="color" value="#111005"></label>
+    <button type="button" id="reset-colors">إرجاع الأسود والأصفر الأصلي</button>
     <button>حفظ</button>
   </form>
   <h2>المرشحون</h2>
@@ -47,5 +52,5 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="admin.js?v=12"></script>
+<script src="admin.js?v=13"></script>
 </body></html>

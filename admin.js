@@ -10,6 +10,10 @@ async function show() {
 
   const { data: s } = await SB.from('settings').select('*').single();
   $('title').value = s.title;
+  $('bg-color').value = s.bg_color || '#ffd400';
+  $('shade-color').value = s.shade_color || '#ffb300';
+  $('button-color').value = s.button_color || '#111005';
+  applyTheme(s);
   const toLocal = (v) => {
     const d = new Date(v);
     return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -71,7 +75,7 @@ $('settings').onsubmit = async (e) => {
   const deadline = new Date($('deadline').value);
   if (starts && starts >= deadline) return alert('يجب أن تكون بداية التصويت قبل نهايته.');
   const { error } = await SB.from('settings')
-    .update({ title: $('title').value, starts_at: starts ? starts.toISOString() : null, deadline: deadline.toISOString() })
+    .update({ title: $('title').value, starts_at: starts ? starts.toISOString() : null, deadline: deadline.toISOString(), bg_color: $('bg-color').value, shade_color: $('shade-color').value, button_color: $('button-color').value })
     .eq('id', true);
   alert(error ? 'لم يتم الحفظ. تأكد من تشغيل كود بداية التصويت في Supabase.' : 'تم الحفظ.');
 };
@@ -124,3 +128,18 @@ $('reset').onclick = async () => {
 };
 
 show();
+
+// معاينة الألوان مباشرة قبل الحفظ
+for (const id of ['bg-color', 'shade-color', 'button-color']) {
+  $(id).addEventListener('input', () => applyTheme({
+    bg_color: $('bg-color').value,
+    shade_color: $('shade-color').value,
+    button_color: $('button-color').value,
+  }));
+}
+$('reset-colors').onclick = () => {
+  $('bg-color').value = '#ffd400';
+  $('shade-color').value = '#ffb300';
+  $('button-color').value = '#111005';
+  applyTheme({ bg_color: '#ffd400', shade_color: '#ffb300', button_color: '#111005' });
+};

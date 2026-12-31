@@ -219,3 +219,4 @@ button:disabled{opacity:.45;cursor:default}
 .admin-link{width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:1.25rem;line-height:1}
 
 @media (min-width:700px){body{font-family:"Tajawal",system-ui,"Segoe UI",Tahoma,sans-serif}}
+input[type=color]{height:52px;padding:6px;cursor:pointer}

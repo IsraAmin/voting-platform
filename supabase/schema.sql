@@ -13,7 +13,10 @@ create table public.settings (
   id boolean primary key default true check (id),
   title text not null default 'التصويت',
   starts_at timestamptz,
-  deadline timestamptz
+  deadline timestamptz,
+  bg_color text default '#ffd400',
+  shade_color text default '#ffb300',
+  button_color text default '#111005'
 );
 insert into public.settings default values;
 create table public.votes (
