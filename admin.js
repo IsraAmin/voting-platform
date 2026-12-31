@@ -32,13 +32,14 @@ async function list() {
     const el = document.createElement('div');
     el.className = 'card';
     const span = document.createElement('span');
-    span.textContent = `${x.name} (${x.gender === 'female' ? 'أنثى' : 'ذكر'}) — ${x.total} صوت`;
+    span.textContent = `${x.name}${x.department ? ' — ' + x.department : ''} (${x.gender === 'female' ? 'أنثى' : 'ذكر'}) — ${x.total} صوت`;
     const edit = document.createElement('button');
     edit.textContent = 'تعديل';
     edit.onclick = () => {
       editingId = x.candidate_id;
       $('edit-name').value = x.name;
       $('edit-gender').value = x.gender === 'female' ? 'female' : 'male';
+      $('edit-department').value = x.department || '';
       $('edit-photo').value = x.photo_url || '';
       $('edit').hidden = false;
       $('edit').scrollIntoView({ behavior: 'smooth' });
@@ -80,10 +81,12 @@ $('add').onsubmit = async (e) => {
   const { error } = await SB.from('candidates').insert({
     name: $('name').value.trim(),
     gender: $('gender').value,
+    department: $('department').value.trim() || null,
     photo_url: $('photo').value.trim() || null,
   });
   if (error) return alert('لم تتم الإضافة.');
   $('name').value = '';
+  $('department').value = '';
   $('photo').value = '';
   list();
 };
@@ -94,6 +97,7 @@ $('edit').onsubmit = async (e) => {
   const { error } = await SB.from('candidates').update({
     name: $('edit-name').value.trim(),
     gender: $('edit-gender').value,
+    department: $('edit-department').value.trim() || null,
     photo_url: $('edit-photo').value.trim() || null,
   }).eq('id', editingId);
   if (error) return alert('لم يتم التعديل.');

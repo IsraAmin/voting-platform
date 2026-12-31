@@ -6,6 +6,7 @@ create table public.candidates (
   name text not null check (length(btrim(name)) between 1 and 100),
   gender text not null default 'male' check (gender in ('male','female')),
   photo_url text,
+  department text,
   created_at timestamptz not null default now()
 );
 create table public.settings (

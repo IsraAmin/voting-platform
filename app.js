@@ -104,7 +104,7 @@ function render() {
         mine: mine && mine.candidate_id === x.candidate_id,
         selected: mine && mine.candidate_id === x.candidate_id,
         disabled: true,
-        hint: mine && mine.candidate_id === x.candidate_id ? 'اختيارك' : (x.gender === 'female' ? 'مرشحة' : 'مرشح'),
+        hint: mine && mine.candidate_id === x.candidate_id ? 'اختيارك' : [x.department, x.gender === 'female' ? 'مرشحة' : 'مرشح'].filter(Boolean).join(' • '),
       });
       const total = document.createElement('strong');
       total.className = 'total';
@@ -141,7 +141,7 @@ function render() {
     disabled: !deadline || notStarted || locked,
     hint: selected === x.id ? 'تم الاختيار ✓'
       : mine && mine.candidate_id === x.id ? 'اختيارك الحالي'
-      : `${x.gender === 'female' ? 'مرشحة' : 'مرشح'} • اضغط للاختيار`,
+      : [x.department, `${x.gender === 'female' ? 'مرشحة' : 'مرشح'} • اضغط للاختيار`].filter(Boolean).join(' • '),
     onPick: () => { selected = x.id; render(); },
   })));
 
